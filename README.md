@@ -13,3 +13,11 @@ This repository is a working copy of GoatTracker 2.77, turned into a giant lab +
 
 - Primary development machine: **macOS on Apple Silicon**.
 - Implementation preference: keep things as **POSIX-friendly** as possible while shipping practical macOS support.
+
+
+Things to test:
+
+Example
+Start it with -m1 (midi support) and low latency B5 (I have to test latency and when it starts to break).
+
+./goattrk2 coolsong.sng -m1 -B5
