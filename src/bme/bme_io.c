@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include <SDL/SDL.h>
+#include "bme_sdl_compat.h"
 
 #include "bme_main.h"
 #include "bme_err.h"
@@ -350,4 +350,3 @@ static unsigned linkedreadle32(void)
     linkedread(&bytes, 4);
     return (bytes[3] << 24) | (bytes[2] << 16) | (bytes[1] << 8) | bytes[0];
 }    
-

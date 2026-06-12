@@ -14,6 +14,28 @@ This repository is a working copy of GoatTracker 2.77, turned into a giant lab +
 - Primary development machine: **macOS on Apple Silicon**.
 - Implementation preference: keep things as **POSIX-friendly** as possible while shipping practical macOS support.
 
+## IPC control (new)
+
+GoatTracker now starts a built-in IPC server at launch and exposes command-based control for external clients.
+
+- **Chosen IPC mechanism:** Unix Domain Socket (`AF_UNIX`, stream), default path `/tmp/goattracker-<uid>.sock`
+- **Why:** local-only by design (smaller attack surface than TCP), simple framing over a stream socket, robust file-permission model, and easy to extend with more string commands.
+- **Initial commands:** `start_song`, `stop_song`
+- **Socket override:** set `GOATTRACKER_IPC_SOCKET` to use a custom socket path.
+
+The server uses a command-dispatch table, so adding new commands is a small, isolated change (register a new command handler).
+
+### Reference client
+
+A separate CLI reference client is included:
+
+```bash
+goattracker-cli start
+goattracker-cli stop
+```
+
+This client verifies the IPC transport and establishes a reusable client/server pattern for future clients (GUI, web, editor, automation).
+
 
 Things to test:
 
