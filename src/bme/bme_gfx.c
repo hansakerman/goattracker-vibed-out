@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include <SDL/SDL.h>
+#include "bme_sdl_compat.h"
 
 #include "bme_main.h"
 #include "bme_cfg.h"
@@ -561,5 +561,4 @@ void gfx_drawsprite(int x, int y, unsigned num)
         }
     }
 }
-
 

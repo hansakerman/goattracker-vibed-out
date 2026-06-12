@@ -9,12 +9,13 @@ EXE=	$(PREFIX)goattrk2$(SUFFIX) \
 	$(PREFIX)gt2reloc$(SUFFIX) \
 	$(PREFIX)ins2snd2$(SUFFIX) \
 	$(PREFIX)sngspli2$(SUFFIX) \
+	$(PREFIX)goattracker-cli$(SUFFIX) \
 	$(PREFIX)mod2sng$(SUFFIX)
 
 all: $(EXE)
 
 $(PREFIX)goattrk2$(SUFFIX): goatdata.o goattrk2.o gsong.o gorder.o gpattern.o ginstr.o gtable.o gplay.o gdisplay.o \
-gfile.o greloc.o ghelp.o gsound.o gconsole.o gsid.o midi.o \
+gfile.o greloc.o ghelp.o gsound.o gconsole.o gsid.o midi.o ipc_common.o ipc_server.o \
 resid/envelope.o resid/extfilt.o resid/filter.o resid/pot.o resid/sid.o resid/wave.o resid/wave6581__ST.o \
 resid/wave6581_P_T.o resid/wave6581_PS_.o resid/wave6581_PST.o resid/wave8580__ST.o resid/wave8580_P_T.o \
 resid/wave8580_PS_.o resid/wave8580_PST.o resid/voice.o \
@@ -50,6 +51,10 @@ $(PREFIX)ins2snd2$(SUFFIX): ins2snd2.o bme/bme_end.o
 	strip $@
 
 $(PREFIX)sngspli2$(SUFFIX): sngspli2.o bme/bme_end.o
+	$(CC) -o $@ $^
+	strip $@
+
+$(PREFIX)goattracker-cli$(SUFFIX): goattracker_cli.o ipc_common.o
 	$(CC) -o $@ $^
 	strip $@
 

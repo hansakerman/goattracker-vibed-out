@@ -25,6 +25,7 @@
 #include "goattrk2.h"
 #include "bme.h"
 #include "midi.h"
+#include "ipc_server.h"
 
 int menu = 0;
 int editmode = EDIT_PATTERN;
@@ -132,6 +133,39 @@ char* usage[] = {
 
 int usagelen = (sizeof usage / sizeof usage[0]);
 int midinotechannel[128];
+
+static int handle_ipc_start_song(const char *command, const char *args, void *userdata, char *response, size_t response_size)
+{
+  (void)command;
+  (void)args;
+  (void)userdata;
+
+  initsong(esnum, PLAY_BEGINNING);
+  followplay = 0;
+  snprintf(response, response_size, "start_song accepted");
+  return 0;
+}
+
+static int handle_ipc_stop_song(const char *command, const char *args, void *userdata, char *response, size_t response_size)
+{
+  (void)command;
+  (void)args;
+  (void)userdata;
+
+  stopsong();
+  snprintf(response, response_size, "stop_song accepted");
+  return 0;
+}
+
+static const IPCCommandHandler ipc_handlers[] = {
+  {"start_song", handle_ipc_start_song},
+  {"stop_song", handle_ipc_stop_song}
+};
+
+static void service_ipc(void)
+{
+  ipc_server_poll(ipc_handlers, sizeof(ipc_handlers) / sizeof(ipc_handlers[0]), NULL);
+}
 
 static int midinotetogoatnote(int midinote)
 {
@@ -488,6 +522,9 @@ int main(int argc, char **argv)
   initchannels();
   clearsong(1,1,1,1,1);
 
+  if (!ipc_server_init(NULL))
+    fprintf(stderr, "IPC server disabled (could not initialize socket).\n");
+
   // Init sound
   if (!sound_init(b, mr, writer, hardsid, sidmodel, ntsc, multiplier, catweasel, interpolate, customclockrate))
   {
@@ -517,6 +554,7 @@ int main(int argc, char **argv)
   }
 
   // Shutdown sound output now
+  ipc_server_shutdown();
   midi_shutdown();
   sound_uninit();
 
@@ -632,6 +670,7 @@ void waitkey(void)
   {
     displayupdate();
     getkey();
+    service_ipc();
     if (midi_has_events()) break;
     if ((rawkey) || (key)) break;
     if (win_quitted) break;
@@ -646,6 +685,7 @@ void waitkeymouse(void)
   {
     displayupdate();
     getkey();
+    service_ipc();
     if (midi_has_events()) break;
     if ((rawkey) || (key)) break;
     if (win_quitted) break;
@@ -661,6 +701,7 @@ void waitkeymousenoupdate(void)
   {
       fliptoscreen();
     getkey();
+    service_ipc();
     if (midi_has_events()) break;
     if ((rawkey) || (key)) break;
     if (win_quitted) break;
@@ -676,6 +717,7 @@ void waitkeynoupdate(void)
   {
       fliptoscreen();
     getkey();
+    service_ipc();
     if (midi_has_events()) break;
     if ((rawkey) || (key)) break;
     if ((mouseb) && (!prevmouseb)) break;
